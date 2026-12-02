@@ -145,3 +145,17 @@ test('Sharing + footer: real external share links, every footer anchor resolves'
   // Deferred sections stay hidden (no placeholders) until content is added.
   await expect(page.locator('#team, #blog, #video')).toHaveCount(0);
 });
+
+test('Story maker: subtle hero button → editable tagline → Instagram story/post PNG made on-device', async ({ page }) => {
+  await enter(page);
+  await page.getByTestId('story-open').click();
+  const dlg = page.getByTestId('story-maker');
+  await expect(dlg).toBeVisible();
+  await expect(page.getByTestId('story-tagline')).toBeFocused();
+  await page.getByTestId('story-tagline').fill('Best night ever.');
+  await dlg.getByRole('button', { name: 'Post 4:5' }).click();
+  const [d] = await Promise.all([page.waitForEvent('download'), page.getByTestId('story-download').click()]);
+  expect(d.suggestedFilename()).toBe('memory-booth-post.png');
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveCount(0);
+});

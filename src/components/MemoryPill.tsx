@@ -3,6 +3,7 @@ import { useIntro } from '../state/introStore';
 import { isDone } from '../state/introMachine';
 import { usePhotoStore } from '../state/photoStore';
 import { beginCamera } from '../state/boothStore';
+import { useStoryMaker } from './StoryMaker';
 
 /** Small floating "Your memory" control: customise, retake, clear, replay. */
 export function MemoryPill() {
@@ -59,6 +60,15 @@ export function MemoryPill() {
           <a href="#customize" onClick={() => setOpen(false)}>
             Customize my keychain
           </a>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              useStoryMaker.getState().set(true);
+            }}
+          >
+            Make an Instagram story
+          </button>
           <button
             type="button"
             onClick={() => {

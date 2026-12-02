@@ -2,6 +2,7 @@ import logoUrl from '../../assets/memory-booth-logo.png';
 import { useIntro } from '../../state/introStore';
 import { isDone } from '../../state/introMachine';
 import { site } from '../../config/site';
+import { StoryButton } from '../StoryMaker';
 
 export function Hero() {
   const state = useIntro((s) => s.state);
@@ -28,6 +29,7 @@ export function Hero() {
             <a className="btn btn--secondary" href="#about">
               Learn more
             </a>
+            <StoryButton />
           </div>
         </div>
       </div>

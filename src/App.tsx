@@ -17,6 +17,7 @@ import { Newsletter } from './components/sections/Newsletter';
 import { Contact } from './components/sections/Contact';
 import { Blog, Team, VideoFeature } from './components/sections/Deferred';
 import { MemoryMate } from './components/MemoryMate';
+import { StoryMaker } from './components/StoryMaker';
 import { Footer } from './components/Footer';
 import { MemoryPill } from './components/MemoryPill';
 import { CssStage } from './components/fallback/CssStage';
@@ -109,6 +110,7 @@ export default function App() {
       <Footer />
       <MemoryPill />
       <MemoryMate />
+      <StoryMaker />
       <BoothOverlay />
       <div className="grain" aria-hidden="true" />
     </>
