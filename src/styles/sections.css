@@ -22,7 +22,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  width: min(560px, 90vw);
+  width: min(680px, 92vw);
 }
 .hero__logo {
   width: clamp(160px, min(18vw, 30vh), 290px);
