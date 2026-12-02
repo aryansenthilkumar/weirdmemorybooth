@@ -61,3 +61,18 @@ export function collectProblems(page: Page) {
   });
   return problems;
 }
+
+/** The browser permission prompt stays open (visitor hasn't answered yet). */
+export async function holdCamera(page: Page) {
+  await page.addInitScript(() => {
+    if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise<MediaStream>(() => undefined);
+  });
+}
+
+/** The visitor blocks the camera. */
+export async function denyCamera(page: Page) {
+  await page.addInitScript(() => {
+    if (navigator.mediaDevices)
+      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+  });
+}

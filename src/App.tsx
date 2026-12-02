@@ -16,6 +16,7 @@ import { CssStage } from './components/fallback/CssStage';
 import { detectWebGL } from './lib/env';
 import { measureLayout } from './state/layout';
 import { useScene } from './state/sceneStore';
+import { useIntro } from './state/introStore';
 
 const Stage = lazy(() => import('./three/Stage'));
 
@@ -57,7 +58,10 @@ function useLayoutMeasure() {
 export default function App() {
   const [gl, setGl] = useState(() => detectWebGL());
   const setWebgl = useScene((s) => s.setWebgl);
-  useEffect(() => setWebgl(gl), [gl, setWebgl]);
+  useEffect(() => {
+    setWebgl(gl);
+    if (!gl) useIntro.setState({ stageReady: true });
+  }, [gl, setWebgl]);
   useLayoutMeasure();
   const fail = () => setGl(false);
 

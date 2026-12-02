@@ -31,8 +31,7 @@ export async function beginCamera(event: 'TAKE_PHOTO' | 'RETAKE') {
   const res = await requestCamera();
   if (!res.ok) {
     if (res.reason === 'stale') return;
-    useBooth.getState().set({ failure: res.reason });
-    useIntro.getState().send({ type: 'CAMERA_FAILED' });
+    cameraFailed(res.reason);
     return;
   }
   // The visitor may have cancelled or skipped while the prompt was open.
@@ -44,10 +43,12 @@ export async function beginCamera(event: 'TAKE_PHOTO' | 'RETAKE') {
   useIntro.getState().send({ type: 'GRANTED' });
 }
 
+/** Any camera problem → straight on with the booth photo (never stuck). */
 export function cameraFailed(reason: CameraFailure) {
   releaseCamera();
   useBooth.getState().set({ failure: reason });
   useIntro.getState().send({ type: 'CAMERA_FAILED' });
+  continueWithoutCamera();
 }
 
 export function continueWithoutCamera() {

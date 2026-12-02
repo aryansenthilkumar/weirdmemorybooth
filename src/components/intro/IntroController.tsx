@@ -2,12 +2,13 @@
  * Owns the ONE master cinematic timeline. Starting it always kills any
  * previous instance first, so replays/skips can never stack animations.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { INTRO_DURATION, useIntro } from '../../state/introStore';
 import { isDone, type CinematicPhase } from '../../state/introMachine';
 import { usePhotoStore } from '../../state/photoStore';
 import { stopCamera } from '../../lib/camera';
+import { beginCamera, continueWithoutCamera } from '../../state/boothStore';
 import { prefersReducedMotion } from '../../lib/env';
 
 const PHASES: [number, CinematicPhase][] = [
@@ -35,9 +36,52 @@ export function IntroController() {
     };
   }, []);
 
-  // Start the cinematic exactly once per run.
+  const stageReady = useIntro((s) => s.stageReady);
+  const [waited, setWaited] = useState(false);
+
+  // Opening: ask for the camera right away. The browser's permission prompt
+  // is the visitor's choice — allow → photo, block/dismiss → booth photo.
+  const prev = useRef<string>('');
   useEffect(() => {
-    if (state !== 'printing') return;
+    const p = prev.current;
+    prev.current = state;
+    const { mode } = useIntro.getState();
+    if (state === 'welcome' && mode === 'intro' && (p === 'initializing' || p === 'complete' || p === 'skipped')) {
+      beginCamera('TAKE_PHOTO');
+    }
+  }, [state]);
+
+  // If the permission prompt is ignored, don't wait forever.
+  useEffect(() => {
+    if (state !== 'awaitingPermission' || useIntro.getState().mode !== 'intro') return;
+    const id = window.setTimeout(continueWithoutCamera, 20000);
+    return () => window.clearTimeout(id);
+  }, [state]);
+
+  // Fresh print → start the keychain cinematic automatically.
+  useEffect(() => {
+    if (state !== 'photoReady' || useIntro.getState().mode !== 'intro') return;
+    const id = window.setTimeout(() => useIntro.getState().send({ type: 'START' }), 1200);
+    return () => window.clearTimeout(id);
+  }, [state]);
+
+  // Give the stage a moment to finish compiling shaders (max 6 s).
+  useEffect(() => {
+    if (state !== 'printing') {
+      setWaited(false);
+      return;
+    }
+    const id = window.setTimeout(() => setWaited(true), 6000);
+    return () => window.clearTimeout(id);
+  }, [state]);
+
+  // Start the cinematic exactly once per run (Strict-Mode and re-render safe).
+  const startedRun = useRef(-1);
+  useEffect(() => () => void tl.current?.kill(), []);
+  useEffect(() => {
+    if (state !== 'printing' || (!stageReady && !waited)) return;
+    if (startedRun.current === run) return;
+    startedRun.current = run;
     tl.current?.kill();
     const { send, setT } = useIntro.getState();
     if (prefersReducedMotion()) {
@@ -67,12 +111,8 @@ export function IntroController() {
       t.seek(sec, false);
       setT(sec);
     };
-    return () => {
-      // Strict Mode / unmount safety.
-      t.kill();
-    };
     // `run` changes on every new cinematic start.
-  }, [state, run]);
+  }, [state, run, stageReady, waited]);
 
   // Skip / finish / replay: make sure nothing is left running.
   useEffect(() => {
@@ -95,10 +135,7 @@ export function IntroController() {
     const onHide = () => {
       if (document.visibilityState === 'hidden') {
         const s = useIntro.getState().state;
-        if (['awaitingPermission', 'cameraReady', 'countdown', 'capturing'].includes(s)) {
-          stopCamera();
-          useIntro.getState().send({ type: 'BACK' });
-        }
+        if (['awaitingPermission', 'cameraReady', 'countdown', 'capturing'].includes(s)) continueWithoutCamera();
       }
     };
     document.addEventListener('visibilitychange', onHide);

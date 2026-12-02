@@ -5,9 +5,7 @@ test('22 · mobile: booth, cinematic, menu and scrolling all work', async ({ pag
   const problems = collectProblems(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1, name: /Smile, you’re on camera!/ })).toBeVisible();
-  await page.getByTestId('take-photo').tap();
-  await waitForState(page, 'photoReady');
-  await page.getByTestId('confirm-photo').tap();
+  // Fully automatic: camera → photo → keychain cinematic.
   await waitForState(page, ['printing', 'assembly']);
   await seek(page, 9.6);
   await waitForState(page, 'complete');

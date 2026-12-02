@@ -14,7 +14,6 @@ import {
 import { cameraMessages } from '../../lib/camera';
 import { cropToSource, PHOTO_ASPECT } from '../../lib/photoCanvas';
 import { skipIntro } from './IntroController';
-import { useReducedMotion } from '../../lib/useReducedMotion';
 
 const CAPTIONS: Record<string, string> = {
   printing: 'Printing your moment…',
@@ -29,13 +28,16 @@ export function BoothOverlay() {
   const booth = isBooth(state);
   const cinematic = isCinematic(state) && mode === 'intro';
   const showSkip = mode === 'intro' && (booth || cinematic || state === 'initializing');
+  const source = usePhotoStore((s) => s.source);
+  const caption =
+    state === 'printing' && source === 'brand' ? 'No camera? No problem — printing our booth photo…' : CAPTIONS[state] ?? '';
 
   return (
     <>
       {(booth || state === 'initializing') && <Booth />}
       {cinematic && (
         <div className="cine-caption" aria-live="polite">
-          <span key={state}>{CAPTIONS[state] ?? ''}</span>
+          <span key={state}>{caption}</span>
         </div>
       )}
       {showSkip && (
@@ -54,7 +56,6 @@ function Booth() {
   const source = usePhotoStore((s) => s.source);
   const preview = usePhotoStore((s) => s.previewUrl);
   const failure = useBooth((s) => s.failure);
-  const reduced = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState(false);
@@ -73,9 +74,8 @@ function Booth() {
       if (s.mode === 'retake') {
         releaseCamera();
         s.send({ type: 'CLOSE' });
-      } else if (['awaitingPermission', 'cameraReady', 'countdown', 'cameraUnavailable'].includes(s.state)) {
-        releaseCamera();
-        s.send({ type: 'BACK' });
+      } else if (['welcome', 'awaitingPermission', 'cameraReady', 'countdown', 'cameraUnavailable'].includes(s.state)) {
+        continueWithoutCamera();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -95,7 +95,6 @@ function Booth() {
     send({ type: 'CLOSE' });
   };
 
-  const hasPersonal = source !== 'brand';
   const isLoading = state === 'initializing';
 
   return (
@@ -120,76 +119,33 @@ function Booth() {
 
       <div className="booth__grid">
         <div className="booth__copy">
-          {(state === 'welcome' || isLoading) && (
+          {(state === 'welcome' || isLoading || state === 'awaitingPermission') && (
             <>
               <p className="eyebrow">The Memory Booth · now open</p>
               <h1 id="booth-title" className="booth__title">
                 Smile, you’re <em>on camera!</em>
               </h1>
               <p className="booth__lede">Let’s turn this moment into something you can carry.</p>
+              <p className="booth__ask" aria-live="polite">
+                {mode === 'retake'
+                  ? 'Allow the camera and we’ll snap a new photo.'
+                  : 'Allow camera access and we’ll snap one photo for your keychain — or skip it and we’ll use ours.'}
+              </p>
               <ul className="booth__chips" aria-label="How the camera works">
                 <li>Optional — your choice</li>
                 <li>Takes exactly one photo</li>
                 <li>Stays on your device</li>
               </ul>
               <div className="booth__actions">
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  data-autofocus
-                  disabled={isLoading}
-                  onClick={() => beginCamera('TAKE_PHOTO')}
-                  data-testid="take-photo"
-                >
-                  <CameraIcon /> Take my photo
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  disabled={isLoading}
-                  onClick={continueWithoutCamera}
-                  data-testid="no-camera"
-                >
+                <button type="button" className="btn btn--secondary" data-autofocus disabled={isLoading} onClick={continueWithoutCamera} data-testid="no-camera">
                   Continue without camera
                 </button>
-              </div>
-              <div className="booth__links">
                 <button type="button" className="link" onClick={pick} disabled={isLoading}>
                   Use a photo from my device
                 </button>
-                {hasPersonal && (
-                  <button type="button" className="link" onClick={() => send({ type: 'UPLOADED' }) && send({ type: 'START' })}>
-                    Keep my current photo
-                  </button>
-                )}
               </div>
               <p className="booth__privacy">
-                <LockIcon /> Your photo stays on your device. We never upload or store it.
-              </p>
-            </>
-          )}
-
-          {state === 'awaitingPermission' && (
-            <>
-              <p className="eyebrow">Step 1 of 2</p>
-              <h1 id="booth-title" className="booth__title">
-                Waiting for your <em>okay…</em>
-              </h1>
-              <p className="booth__lede" aria-live="polite">
-                Your browser is asking to use the camera. We only ask for video — never the microphone.
-              </p>
-              <div className="booth__actions">
-                <button type="button" className="btn btn--secondary" data-autofocus onClick={continueWithoutCamera} data-testid="cancel-camera">
-                  Continue without camera
-                </button>
-                {mode === 'intro' && (
-                  <button type="button" className="btn btn--ghost" onClick={() => { releaseCamera(); send({ type: 'BACK' }); }}>
-                    Back
-                  </button>
-                )}
-              </div>
-              <p className="booth__privacy">
-                <LockIcon /> One photo, kept in this tab only. Close or refresh and it’s gone.
+                <LockIcon /> Your photo stays on your device. We never upload or store it. Video only — never the microphone.
               </p>
             </>
           )}
@@ -210,11 +166,8 @@ function Booth() {
               </h1>
               <p className="booth__lede">Look at the camera. We’ll take one photo when the countdown ends.</p>
               <div className="booth__actions">
-                <button type="button" className="btn btn--ghost" data-autofocus onClick={() => { releaseCamera(); mode === 'retake' ? send({ type: 'CLOSE' }) : send({ type: 'BACK' }); }} data-testid="cancel-countdown">
-                  Cancel
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={continueWithoutCamera}>
-                  Continue without camera
+                <button type="button" className="btn btn--secondary" data-autofocus onClick={continueWithoutCamera} data-testid="no-camera">
+                  {mode === 'retake' ? 'Cancel' : 'Continue without camera'}
                 </button>
               </div>
             </>
@@ -227,19 +180,18 @@ function Booth() {
                 {source === 'brand' ? 'Ready to print.' : <>That’s a <em>keeper.</em></>}
               </h1>
               <p className="booth__lede">
-                {mode === 'retake'
-                  ? 'Your new photo is on every keychain on this page.'
-                  : 'Next: we print it and turn it into your keychain.'}
+                {mode === 'retake' ? 'Your new photo is on every keychain on this page.' : 'Printing your keychain…'}
               </p>
-              <div className="booth__actions">
-                <button type="button" className="btn btn--primary" data-autofocus onClick={() => send({ type: 'START' })} data-testid="confirm-photo">
-                  {mode === 'retake' ? 'Looks good' : 'Make my keychain'}
-                </button>
-                <button type="button" className="btn btn--secondary" onClick={() => beginCamera('TAKE_PHOTO')} data-testid="retake">
-                  Retake
-                </button>
-              </div>
-              {mode === 'intro' && <AutoAdvance onDone={() => send({ type: 'START' })} seconds={reduced ? 6 : 4.5} />}
+              {mode === 'retake' && (
+                <div className="booth__actions">
+                  <button type="button" className="btn btn--primary" data-autofocus onClick={() => send({ type: 'START' })} data-testid="confirm-photo">
+                    Looks good
+                  </button>
+                  <button type="button" className="btn btn--secondary" onClick={() => beginCamera('TAKE_PHOTO')} data-testid="retake">
+                    Retake
+                  </button>
+                </div>
+              )}
             </>
           )}
 
@@ -252,15 +204,6 @@ function Booth() {
               <p className="booth__lede" role="status">
                 {cameraMessages[failure ?? 'unknown']}
               </p>
-              <div className="booth__actions">
-                <button type="button" className="btn btn--primary" data-autofocus onClick={continueWithoutCamera} data-testid="continue-brand">
-                  Continue
-                </button>
-                <button type="button" className="btn btn--secondary" onClick={pick}>
-                  Use a photo from my device
-                </button>
-              </div>
-              {mode === 'intro' && <AutoAdvance onDone={continueWithoutCamera} seconds={6} />}
             </>
           )}
           {fileError && (
@@ -274,25 +217,6 @@ function Booth() {
       </div>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} data-testid="file-input" />
-    </div>
-  );
-}
-
-function AutoAdvance({ onDone, seconds }: { onDone: () => void; seconds: number }) {
-  const [paused, setPaused] = useState(false);
-  const cb = useRef(onDone);
-  cb.current = onDone;
-  useEffect(() => {
-    if (paused) return;
-    const id = window.setTimeout(() => cb.current(), seconds * 1000);
-    return () => window.clearTimeout(id);
-  }, [paused, seconds]);
-  return (
-    <div className="autoadvance">
-      <span className={`autoadvance__bar ${paused ? 'is-paused' : ''}`} style={{ animationDuration: `${seconds}s` }} />
-      <button type="button" className="link link--small" onClick={() => setPaused((p) => !p)}>
-        {paused ? 'Continue automatically' : 'Wait, don’t continue yet'}
-      </button>
     </div>
   );
 }

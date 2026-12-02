@@ -11,6 +11,7 @@ import { Studio } from './Studio';
 import { KeychainRig, makePrintCard, printGeometry } from './keychain';
 import { InstantCameraRig } from './instantCamera';
 import { buildObject } from './objects';
+import { buildCharm } from './charms';
 import { Director, FOV, N_POL, OBJ_ORDER, type Pose } from './director';
 import { getMaterials, momentMaterial } from './materials';
 import { useIntro } from '../state/introStore';
@@ -69,6 +70,50 @@ function Scene({ onEmpty, active, empty }: { onEmpty: (empty: boolean) => void; 
     const director = new Director(objs.map((o) => ({ anchor: o.anchor, radius: o.radius, centerY: o.centerY, baseYaw: o.baseYaw })));
     return { kcs, objs, cam, card, pols, root, director, polMats };
   }, []);
+
+  // Compile every shader up front (in parallel where the GPU driver allows)
+  // while the visitor is still in the booth, so the cinematic never stalls.
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    let alive = true;
+    const extra = new THREE.Group();
+    (['heart', 'star', 'daisy', 'bow', 'moon', 'bead'] as const).forEach((c, i) => {
+      const g = buildCharm(c);
+      g.position.set(i, 0, -5);
+      extra.add(g);
+    });
+    scene.add(extra);
+    const hidden: THREE.Object3D[] = [];
+    actors.root.traverse((o) => {
+      if (!o.visible) {
+        hidden.push(o);
+        o.visible = true;
+      }
+      if (o === actors.root || o.parent === actors.root) o.scale.setScalar(1);
+    });
+    const done = () => {
+      for (const o of hidden) o.visible = false;
+      scene.remove(extra);
+      if (alive) useIntro.setState({ stageReady: true });
+    };
+    const timeout = new Promise((r) => setTimeout(r, 8000));
+    Promise.race([gl.compileAsync(scene, camera), timeout])
+      .catch(() => undefined)
+      .then(() => {
+        // One real (offscreen-equivalent) render uploads textures/buffers too.
+        try {
+          gl.render(scene, camera);
+        } catch {
+          /* ignore */
+        }
+        done();
+      });
+    return () => {
+      alive = false;
+      scene.remove(extra);
+    };
+  }, [actors, gl, scene, camera]);
 
   // Read-only QA hook: proves every keychain shares one photo material/texture.
   useEffect(() => {
@@ -152,7 +197,20 @@ function Scene({ onEmpty, active, empty }: { onEmpty: (empty: boolean) => void; 
     };
   }, []);
 
+  const errored = useRef(false);
   useFrame((state, dtRaw) => {
+    try {
+      tick(state, dtRaw);
+    } catch (err) {
+      // Never let one bad frame freeze the stage.
+      if (!errored.current) {
+        errored.current = true;
+        console.error('[stage] frame error', err);
+      }
+    }
+  });
+
+  function tick(state: { clock: THREE.Clock }, dtRaw: number) {
     const dt = Math.min(dtRaw, 1 / 20);
     const s = st.current;
     const intro = useIntro.getState();
@@ -205,7 +263,7 @@ function Scene({ onEmpty, active, empty }: { onEmpty: (empty: boolean) => void; 
       ((shadowRef.current.position.y = frame.shadow.y),
       (shadowRef.current.visible = frame.shadow.v > 0.05),
       shadowRef.current.scale.setScalar(frame.shadow.scale / 30));
-  });
+  }
 
   const shadowRef = useRef<THREE.Group>(null);
   return (

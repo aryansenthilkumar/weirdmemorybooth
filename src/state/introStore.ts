@@ -13,6 +13,8 @@ interface IntroStore {
   run: number;
   /** Time (performance.now()/1000) the hero orbit started, for calm idle motion. */
   orbitStart: number;
+  /** True once the 3D stage has compiled its shaders (or there is no WebGL). */
+  stageReady: boolean;
   send: (e: IntroEvent) => boolean;
   setT: (t: number) => void;
 }
@@ -23,6 +25,7 @@ export const useIntro = create<IntroStore>((set, get) => ({
   t: 0,
   run: 0,
   orbitStart: 0,
+  stageReady: false,
   send: (e) => {
     const { state, mode } = get();
     const next = transition({ state, mode }, e);

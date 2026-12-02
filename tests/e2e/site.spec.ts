@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectProblems, introState, photoInfo, seek, stageInfo, waitForState } from './helpers';
+import { collectProblems, denyCamera, holdCamera, introState, photoInfo, seek, stageInfo, waitForState } from './helpers';
 
 async function enterSite(page: import('@playwright/test').Page) {
   await page.goto('./');
@@ -8,9 +8,9 @@ async function enterSite(page: import('@playwright/test').Page) {
 }
 
 test('15 · skip works during every cinematic phase and lands on the finished hero', async ({ page }) => {
+  await denyCamera(page);
   for (const t of [0.5, 3.2, 6.2, 7.3, 8.6]) {
     await page.goto('./');
-    await page.getByTestId('no-camera').click();
     await waitForState(page, ['printing', 'assembly']);
     await seek(page, t);
     await page.getByTestId('skip-intro').click();
@@ -22,9 +22,10 @@ test('15 · skip works during every cinematic phase and lands on the finished he
 });
 
 test('16 · replay intro restarts cleanly without stacking timelines', async ({ page }) => {
+  await holdCamera(page);
   await enterSite(page);
   await page.getByTestId('replay-intro').click();
-  await waitForState(page, 'welcome');
+  await waitForState(page, ['welcome', 'awaitingPermission']);
   await expect(page.getByTestId('booth')).toBeVisible();
   await page.getByTestId('no-camera').click();
   await waitForState(page, ['printing', 'assembly']);
@@ -145,17 +146,17 @@ test('23 · resizing re-solves the hero composition without errors', async ({ pa
 test('24 · reduced motion: immediate product reveal, no cinematic', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
+  await denyCamera(page);
   await page.goto('./');
-  await page.getByTestId('no-camera').click();
-  await waitForState(page, 'complete', 5000);
+  await waitForState(page, 'complete', 8000);
   await expect(page.locator('.hero.is-revealed')).toBeVisible();
   await ctx.close();
 });
 
 test('25 · WebGL unavailable → CSS fallback keeps the site usable and personal', async ({ page }) => {
   const problems = collectProblems(page);
+  await denyCamera(page);
   await page.goto('./?nowebgl');
-  await page.getByTestId('no-camera').click();
   await expect(page.getByTestId('css-stage')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.getByTestId('skip-intro').click();
@@ -166,8 +167,8 @@ test('25 · WebGL unavailable → CSS fallback keeps the site usable and persona
 
 test('27/29 · no missing assets and no console errors on a full visit', async ({ page }) => {
   const problems = collectProblems(page);
+  await denyCamera(page);
   await page.goto('./');
-  await page.getByTestId('no-camera').click();
   await waitForState(page, ['printing', 'assembly']);
   await seek(page, 9.6);
   await waitForState(page, 'complete');
@@ -178,18 +179,16 @@ test('27/29 · no missing assets and no console errors on a full visit', async (
   expect(problems).toEqual([]);
 });
 
-test('a11y basics: dialog, labels, focus and keyboard escape', async ({ page }) => {
+test('a11y basics: dialog, heading, and Escape continues without the camera', async ({ page }) => {
+  await holdCamera(page);
   await page.goto('./');
-  await waitForState(page, 'welcome');
+  await waitForState(page, 'awaitingPermission');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
   await expect(page.getByRole('heading', { level: 1, name: /Smile, you’re on camera!/ })).toBeVisible();
-  await page.keyboard.press('Tab');
-  await page.getByTestId('take-photo').focus();
-  await page.keyboard.press('Enter');
-  await waitForState(page, ['awaitingPermission', 'cameraReady', 'countdown']);
+  await expect(page.getByTestId('no-camera')).toBeFocused();
   await page.keyboard.press('Escape');
-  await waitForState(page, 'welcome');
+  await waitForState(page, ['printing', 'assembly']);
 });
 
 test('14 · the hero orbit never crosses the title, tagline or calls to action', async ({ page }) => {

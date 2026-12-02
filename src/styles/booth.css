@@ -524,3 +524,11 @@
     width: min(360px, 100%);
   }
 }
+
+.booth__ask {
+  font-weight: 600;
+  max-width: 34ch;
+}
+.booth__actions .link {
+  align-self: center;
+}
