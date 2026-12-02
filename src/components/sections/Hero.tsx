@@ -25,8 +25,8 @@ export function Hero() {
             <a className="btn btn--primary" href="#customize">
               Make it yours
             </a>
-            <a className="btn btn--secondary" href="#how">
-              Explore the experience
+            <a className="btn btn--secondary" href="#about">
+              Learn more
             </a>
           </div>
         </div>

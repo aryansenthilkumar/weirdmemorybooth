@@ -2,6 +2,7 @@ import logoUrl from '../../assets/memory-booth-logo.png';
 import { marketDay, site } from '../../config/site';
 import { useScene } from '../../state/sceneStore';
 import { CssKeychain } from '../fallback/CssKeychain';
+import { Share } from '../Share';
 
 export function Visit() {
   const webgl = useScene((s) => s.webgl);
@@ -36,7 +37,11 @@ export function Visit() {
             <a className="btn btn--primary" href="#customize">
               Make your preview
             </a>
+            <a className="btn btn--secondary" href="#newsletter">
+              Get booth updates
+            </a>
           </div>
+          <Share />
         </div>
         {webgl === false && (
           <div className="visit__fallback">

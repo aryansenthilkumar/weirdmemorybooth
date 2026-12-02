@@ -64,6 +64,14 @@ Vercel serves over HTTPS, which browsers require for camera access. The build us
 
 ## Editing content
 
+### Team, blog, contact (needed for the class rubric — see `RUBRIC-COMPLIANCE.md`)
+
+* **Meet the Team:** add entries to `team` in `src/config/content.ts` (`name`, `role`, `bio`, `funFact`, `photo`). Put photos in `public/team/` and use paths like `'team/eesha.jpg'`.
+* **Brand Journey Blog:** add ≥5 entries to `blog` (`title`, `date: '2026-12-01'`, `body: ['paragraph', …]`, `image`, `author`). Images go in `public/blog/`.
+* **Contact:** set `contact.email` and `social.instagram` / `social.tiktok` in `src/config/site.ts`.
+
+Each section and its nav tab appear automatically once its data exists.
+
 * **Event details:** `src/config/site.ts`. `marketDay.date`, `location` and `link` are `null` because they weren't confirmed in the materials, and anything left `null` stays off the public site. Fill one in and it appears.
 * **Contact / social:** `contact` in the same file (empty, so nothing is shown).
 * **Copy:** each section lives in `src/components/sections/*.tsx`.

@@ -35,7 +35,7 @@ export function MemoriesWall() {
     <section id="memories" className="wall" aria-labelledby="wall-title">
       <div className="wrap">
         <div className="wall__head" data-reveal>
-          <p className="eyebrow">The memories wall</p>
+          <p className="eyebrow">Gallery · The memories wall</p>
           <h2 id="wall-title" className="display">
             The nights we <em>built this for.</em>
           </h2>

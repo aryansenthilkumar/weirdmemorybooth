@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import logoUrl from '../assets/memory-booth-logo.png';
 import { useIntro } from '../state/introStore';
 import { isDone } from '../state/introMachine';
+import { deferredLinks } from './sections/Deferred';
 
 const LINKS = [
   { href: '#home', label: 'Home', id: 'home' },
-  { href: '#how', label: 'How it works', id: 'how' },
-  { href: '#customize', label: 'Customize', id: 'customize' },
-  { href: '#about', label: 'About', id: 'about' },
+  { href: '#about', label: 'About Us', id: 'about' },
+  ...deferredLinks.filter((l) => l.href === '#team').map((l) => ({ ...l, id: 'team' })),
+  { href: '#products', label: 'Products', id: 'products' },
+  { href: '#memories', label: 'Gallery', id: 'memories' },
+  { href: '#journey', label: 'Our Journey', id: 'journey' },
+  ...deferredLinks.filter((l) => l.href === '#blog').map((l) => ({ ...l, id: 'blog' })),
+  { href: '#faq', label: 'FAQ', id: 'faq' },
+  { href: '#contact', label: 'Contact Us', id: 'contact' },
 ];
 
 export function Nav() {
@@ -18,8 +24,8 @@ export function Nav() {
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const ids = ['home', 'story', 'how', 'customize', 'everywhere', 'memories', 'about', 'visit'];
-    const map: Record<string, string> = { story: 'home', everywhere: '', memories: '', visit: '' };
+    const ids = ['home', 'story', 'how', 'products', 'customize', 'everywhere', 'journey', 'memories', 'about', 'team', 'blog', 'faq', 'newsletter', 'contact', 'visit'];
+    const map: Record<string, string> = { story: 'home', how: 'products', customize: 'products', everywhere: 'products', newsletter: '', visit: '' };
     const on = () => {
       setScrolled(window.scrollY > 24);
       const mid = window.innerHeight * 0.4;

@@ -4,6 +4,7 @@ import { usePhotoStore } from '../../state/photoStore';
 import { applyPickedFile, beginCamera } from '../../state/boothStore';
 import type { Treatment } from '../../lib/photoCanvas';
 import { site } from '../../config/site';
+import { included } from '../../config/content';
 import { CssKeychain } from '../fallback/CssKeychain';
 import { CharmIcon } from '../CharmIcon';
 
@@ -82,7 +83,7 @@ export function Customize() {
     <section id="customize" className="studio" ref={sectionRef} aria-labelledby="studio-title">
       <div className="wrap studio__wrap">
         <div className="studio__head" data-reveal>
-          <p className="eyebrow">The customization studio</p>
+          <p className="eyebrow">Customize Your Keychain</p>
           <h2 id="studio-title" className="display">
             Make a little <em>piece of you.</em>
           </h2>
@@ -195,9 +196,15 @@ export function Customize() {
                 <span className="price__num">{site.priceLabel}</span>
                 <span className="price__per">per keychain</span>
               </div>
-              <p>
-                Made on the spot at the booth. This studio is a just-for-fun preview — we don’t take orders online.
-              </p>
+              <div>
+                <p className="price__what">What you get</p>
+                <ul className="price__list">
+                  {included.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+                <p>Made on the spot at the booth. This studio is a free, just-for-fun preview — we don’t take orders online.</p>
+              </div>
             </div>
             <div className="studio__save">
               <button type="button" className="btn btn--primary" onClick={save} disabled={!webgl} data-testid="save-preview">

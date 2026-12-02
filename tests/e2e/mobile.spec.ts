@@ -12,8 +12,8 @@ test('22 · mobile: booth, cinematic, menu and scrolling all work', async ({ pag
   await expect(page.locator('.hero.is-revealed')).toBeVisible();
   // Menu.
   await page.getByRole('button', { name: 'Open menu' }).tap();
-  await page.locator('#mobile-menu').getByRole('link', { name: 'How it works' }).tap();
-  await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById('how')!.getBoundingClientRect().top))).toBeLessThan(120);
+  await page.locator('#mobile-menu').getByRole('link', { name: 'Products' }).tap();
+  await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById('products')!.getBoundingClientRect().top))).toBeLessThan(120);
   // Smooth vertical scroll through the page without errors.
   for (let y = 0; y < 12; y++) {
     await page.mouse.wheel(0, 900);

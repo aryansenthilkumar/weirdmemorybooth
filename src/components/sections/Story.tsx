@@ -7,7 +7,7 @@ export function Story() {
       <div className="sticky">
         <div className="wrap story__wrap">
           <div className="story__copy">
-            <p className="eyebrow">Why the booth exists</p>
+            <p className="eyebrow">Our Story</p>
             <h2 id="story-title" className="display">
               Some moments deserve more than a <em>camera roll.</em>
             </h2>

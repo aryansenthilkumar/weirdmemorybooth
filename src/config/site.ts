@@ -37,7 +37,19 @@ export const marketDay: EventConfig = {
 };
 
 /** Public contact details — none were confirmed for public use. */
-export const contact: { email: string | null; instagram: string | null } = {
+export const contact: { email: string | null; instagram: string | null; location: string; where: string } = {
   email: null,
   instagram: null,
+  /** From the brand identity sheet (target audience / school). */
+  location: 'Northview High School',
+  where: 'At school events and our planned 3DE Market Day launch',
+};
+
+/**
+ * Official social profiles — none were confirmed in the materials, so none
+ * are shown. Add a full profile URL and a "Follow" link appears.
+ */
+export const social: Record<string, string | null> = {
+  instagram: null,
+  tiktok: null,
 };

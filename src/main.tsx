@@ -7,6 +7,7 @@ import '@fontsource/caveat/600.css';
 import './styles/global.css';
 import './styles/booth.css';
 import './styles/sections.css';
+import './styles/expansion.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

@@ -2,6 +2,8 @@ import logoUrl from '../assets/memory-booth-logo.png';
 import { useIntro } from '../state/introStore';
 import { usePhotoStore } from '../state/photoStore';
 import { contact, site } from '../config/site';
+import { Share } from './Share';
+import { deferredLinks } from './sections/Deferred';
 
 export function Footer() {
   const send = useIntro((s) => s.send);
@@ -19,13 +21,32 @@ export function Footer() {
           <p>{site.tagline}</p>
         </div>
         <nav className="foot__nav" aria-label="Footer">
-          <a href="#home">Home</a>
-          <a href="#how">How it works</a>
-          <a href="#customize">Customize</a>
-          <a href="#about">About</a>
-          {contact.email && <a href={`mailto:${contact.email}`}>Email us</a>}
-          {contact.instagram && <a href={contact.instagram}>Instagram</a>}
+          <div>
+            <h2>Explore</h2>
+            <a href="#home">Home</a>
+            <a href="#story">Our Story</a>
+            <a href="#how">How It Works</a>
+            <a href="#products">Products & Services</a>
+            <a href="#customize">Customize Your Keychain</a>
+            <a href="#everywhere">Everywhere You Go</a>
+            <a href="#journey">Our Journey</a>
+            <a href="#memories">Gallery</a>
+          </div>
+          <div>
+            <h2>Company</h2>
+            <a href="#about">About Us</a>
+            {deferredLinks.map((l) => (
+              <a key={l.href} href={l.href}>
+                {l.label}
+              </a>
+            ))}
+            <a href="#faq">FAQ</a>
+            <a href="#newsletter">Newsletter</a>
+            <a href="#contact">Contact Us</a>
+            {contact.email && <a href={`mailto:${contact.email}`}>Email us</a>}
+          </div>
         </nav>
+        <Share compact />
         <div className="foot__tools">
           <button type="button" className="link" onClick={replay} data-testid="replay-intro">
             Replay intro

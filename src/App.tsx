@@ -10,6 +10,13 @@ import { Everywhere } from './components/sections/Everywhere';
 import { MemoriesWall } from './components/sections/MemoriesWall';
 import { About } from './components/sections/About';
 import { Visit } from './components/sections/Visit';
+import { Journey } from './components/sections/Journey';
+import { Products } from './components/sections/Products';
+import { Faq } from './components/sections/Faq';
+import { Newsletter } from './components/sections/Newsletter';
+import { Contact } from './components/sections/Contact';
+import { Blog, Team, VideoFeature } from './components/sections/Deferred';
+import { MemoryMate } from './components/MemoryMate';
 import { Footer } from './components/Footer';
 import { MemoryPill } from './components/MemoryPill';
 import { CssStage } from './components/fallback/CssStage';
@@ -85,14 +92,23 @@ export default function App() {
         <Hero />
         <Story />
         <HowItWorks />
+        <Products />
         <Customize />
         <Everywhere />
+        <Journey />
         <MemoriesWall />
         <About />
+        <Team />
+        <Blog />
+        <VideoFeature />
+        <Faq />
+        <Newsletter />
+        <Contact />
         <Visit />
       </main>
       <Footer />
       <MemoryPill />
+      <MemoryMate />
       <BoothOverlay />
       <div className="grain" aria-hidden="true" />
     </>

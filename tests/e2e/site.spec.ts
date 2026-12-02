@@ -44,9 +44,12 @@ test('17/28 · navigation links reach their sections', async ({ page }) => {
   await enterSite(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const [label, id] of [
-    ['How it works', 'how'],
-    ['Customize', 'customize'],
-    ['About', 'about'],
+    ['About Us', 'about'],
+    ['Products', 'products'],
+    ['Gallery', 'memories'],
+    ['Our Journey', 'journey'],
+    ['FAQ', 'faq'],
+    ['Contact Us', 'contact'],
     ['Home', 'home'],
   ] as const) {
     await nav.getByRole('link', { name: label, exact: true }).click();
@@ -62,7 +65,7 @@ test('17/28 · navigation links reach their sections', async ({ page }) => {
 test('18 · scroll transitions run forwards and backwards', async ({ page }) => {
   const problems = collectProblems(page);
   await enterSite(page);
-  const ids = ['story', 'how', 'customize', 'everywhere', 'memories', 'about', 'visit'];
+  const ids = ['story', 'how', 'products', 'customize', 'everywhere', 'journey', 'memories', 'about', 'faq', 'newsletter', 'contact', 'visit'];
   for (const id of ids) {
     await page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' as ScrollBehavior }), id);
     await page.waitForTimeout(400);
@@ -79,7 +82,7 @@ test('18 · scroll transitions run forwards and backwards', async ({ page }) => 
 
 test('19 · the customiser changes real 3D materials and charm geometry', async ({ page }) => {
   await enterSite(page);
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Customize', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Make it yours' }).click();
   await expect(page.getByTestId('studio-canvas')).toBeVisible();
   await page.getByTestId('charm-star').click();
   await expect(page.getByTestId('charm-star')).toHaveAttribute('aria-pressed', 'true');
@@ -112,7 +115,7 @@ test('20/21 · replacing the photo updates every scene; clearing removes it ever
     x.fillRect(100, 50, 100, 100);
     return c.toDataURL('image/png').split(',')[1];
   });
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Customize', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Make it yours' }).click();
   const v0 = (await photoInfo(page)).version;
   await page.locator('#customize input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await expect.poll(async () => (await photoInfo(page)).source).toBe('upload');
@@ -160,7 +163,7 @@ test('25 · WebGL unavailable → CSS fallback keeps the site usable and persona
   await expect(page.getByTestId('css-stage')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.getByTestId('skip-intro').click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Customize', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Make it yours' }).click();
   await expect(page.locator('.studio__css .csskey')).toBeVisible();
   expect(problems).toEqual([]);
 });
@@ -172,7 +175,7 @@ test('27/29 · no missing assets and no console errors on a full visit', async (
   await waitForState(page, ['printing', 'assembly']);
   await seek(page, 9.6);
   await waitForState(page, 'complete');
-  for (const id of ['story', 'how', 'customize', 'everywhere', 'memories', 'about', 'visit']) {
+  for (const id of ['story', 'how', 'customize', 'everywhere', 'journey', 'memories', 'about', 'faq', 'newsletter', 'contact', 'visit']) {
     await page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' as ScrollBehavior }), id);
     await page.waitForTimeout(500);
   }

@@ -17,7 +17,7 @@ export function HowItWorks() {
       <div className="sticky">
         <div className="wrap how__wrap">
           <div className="how__copy">
-            <p className="eyebrow">How it works</p>
+            <p className="eyebrow">How It Works</p>
             <h2 id="how-title" className="how__title">
               Four steps. <em>About two minutes.</em>
             </h2>
