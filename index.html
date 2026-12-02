@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Memory Booth — Carry the moment.</title>
+    <meta
+      name="description"
+      content="The Memory Booth turns your favorite photo with friends into a personalized acrylic photo keychain, made on the spot. Just $5."
+    />
+    <meta name="theme-color" content="#FFF3D4" />
+    <meta property="og:title" content="The Memory Booth — Carry the moment." />
+    <meta
+      property="og:description"
+      content="Snap it. Print it. Make it yours. Carry it. Personalized photo keychains, made on the spot."
+    />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <style>
+      /* Paint the brand background before any JavaScript arrives. */
+      html, body { background: #FFF3D4; margin: 0; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      #boot span { width: 56px; height: 56px; border-radius: 14px; border: 2px solid #EF728F; opacity: .5;
+        animation: boot 1.2s ease-in-out infinite alternate; }
+      @keyframes boot { to { transform: scale(.86); opacity: .2; } }
+      @media (prefers-reduced-motion: reduce) { #boot span { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" aria-hidden="true"><span></span></div></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; padding: 2rem; color: #1E1A17">
+        The Memory Booth turns your favorite photo into a personalized acrylic photo keychain — just $5.
+        Please enable JavaScript to try the interactive booth.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
