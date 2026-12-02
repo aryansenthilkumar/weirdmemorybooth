@@ -29,26 +29,13 @@ npm run build && npm run test:e2e   # end-to-end tests against the production bu
 
 ---
 
-## Deploying to GitHub Pages
+## Deploying to Vercel
 
-The build uses **relative asset paths** (`base: './'` in `vite.config.ts`), so the same `dist/` works at `https://<user>.github.io/<repo>/`, on a custom domain, or on any static host.
+1. Go to **vercel.com/new** and import this GitHub repo.
+2. Vercel detects **Vite** automatically. If not, set build command `npm run build` and output directory `dist`.
+3. Deploy. Every push to `main` redeploys automatically.
 
-### Option A: GitHub Actions (recommended, already set up)
-
-1. Push to `main`.
-2. In the repo on GitHub go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions** (one-time).
-3. The workflow in `.github/workflows/deploy.yml` installs, tests, builds and deploys `dist/`. Re-run it any time from the **Actions** tab ("Run workflow").
-
-The site will be at `https://<user>.github.io/weirdmemorybooth/`.
-
-### Option B: manual push of `dist/` to a `gh-pages` branch
-
-```bash
-npm run build
-npx gh-pages -d dist      # then Settings → Pages → Source: "Deploy from a branch" → gh-pages / (root)
-```
-
-> GitHub Pages serves over HTTPS, which browsers require for camera access.
+Vercel serves over HTTPS, which browsers require for camera access. The build uses relative asset paths (`base: './'`), so it also works on any other static host, including a GitHub Pages sub-path.
 
 ---
 
@@ -170,7 +157,6 @@ src/
   styles/                 global, booth, sections
 tests/unit                Vitest
 tests/e2e                 Playwright
-.github/workflows         GitHub Pages deployment
 ```
 
 ## Credits & licenses
